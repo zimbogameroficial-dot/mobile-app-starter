@@ -1,0 +1,1 @@
+export default {content:["./index.html","./src/**/*.{js,ts,jsx,tsx}"],theme:{extend:{colors:{veki:{black:"#050807",green:"#20F59B",forest:"#0B2118",muted:"#8B9891"}},fontFamily:{display:["Manrope","ui-sans-serif","system-ui"]}}},plugins:[]};
