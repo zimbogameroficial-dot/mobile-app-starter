@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell, Menu, ShieldCheck, Sparkles, Target, X, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell, Menu, ShieldCheck, Sparkles, X, Zap } from "lucide-react";
 
 const areas = [
  {icon:Sparkles,number:"01",name:"APPEARANCE",title:"Cuide dos detalhes. Revele sua confiança.",copy:"Rotinas práticas de autocuidado, pele, cabelo, higiene e estilo para você se sentir bem na própria pele."},
