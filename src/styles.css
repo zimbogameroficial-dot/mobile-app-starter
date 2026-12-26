@@ -48,3 +48,16 @@
 .edit-habit-form input{flex:1;min-width:0;padding:9px 10px;background:#080f0a;border:1px solid #20f59b70;color:#f2f7f3;font:11px Manrope;outline:none}
 .edit-habit-form .habit-action{flex:none}
 @media(max-width:650px){.habit-actions{gap:4px;margin-left:2px}.habit-action{width:27px;height:27px}.habit-row{flex-wrap:wrap}.edit-habit-form{min-width:180px}}
+
+
+/* Account profile and security settings */
+.user-actions{display:flex;align-items:center;gap:10px}
+.user-actions>span{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#b9c5bc;font-size:10px}
+.user-actions .icon-button{width:36px;height:36px;display:grid;place-items:center;background:#0b160f;border:1px solid #ffffff20;color:#b7c5bb}
+.user-actions .icon-button:hover{border-color:#20f59b;color:#20f59b}
+.settings-modal .profile-mark{width:48px;height:48px;margin-top:20px;display:grid;place-items:center;border:1px solid #20f59b60;background:#20f59b10;color:#20f59b}
+.settings-modal h2{margin-top:13px}
+.settings-modal form{margin-top:22px}
+.settings-modal input:disabled{opacity:.65;cursor:not-allowed}
+.field-hint{font:9px Manrope;letter-spacing:0;color:#7f9085}
+@media(max-width:650px){.user-actions{gap:6px}.user-actions>span{max-width:115px;font-size:9px}.user-actions .icon-button{width:32px;height:32px}.settings-modal{padding:27px 20px}}
