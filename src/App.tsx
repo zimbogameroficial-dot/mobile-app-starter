@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell,
-  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap
+  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
@@ -57,6 +57,8 @@ function App() {
   const [habitTitle, setHabitTitle] = useState("");
   const [habitCategory, setHabitCategory] = useState<Habit["category"]>("mindset");
   const [showAdd, setShowAdd] = useState(false);
+  const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
+  const [editingHabitTitle, setEditingHabitTitle] = useState("");
   const [dataMessage, setDataMessage] = useState("");
   const [faq, setFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -154,6 +156,31 @@ function App() {
     setBusy(false);
   };
 
+  const startEditingHabit = (habit: Habit) => {
+    setEditingHabitId(habit.id);
+    setEditingHabitTitle(habit.title);
+    setDataMessage("");
+  };
+
+  const saveHabit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!supabase || !user || !editingHabitId || !editingHabitTitle.trim()) return;
+    setBusy(true);
+    const { error } = await supabase.from("habits").update({ title: editingHabitTitle.trim() }).eq("id", editingHabitId).eq("user_id", user.id);
+    if (error) setDataMessage("Não foi possível atualizar o hábito. Tente novamente.");
+    else { setEditingHabitId(null); setEditingHabitTitle(""); await loadDashboard(); }
+    setBusy(false);
+  };
+
+  const deleteHabit = async (habitId: string) => {
+    if (!supabase || !user || !window.confirm("Excluir este hábito e seu histórico de conclusão?")) return;
+    setBusy(true);
+    const { error } = await supabase.from("habits").delete().eq("id", habitId).eq("user_id", user.id);
+    if (error) setDataMessage("Não foi possível excluir o hábito. Tente novamente.");
+    else await loadDashboard();
+    setBusy(false);
+  };
+
   const completeHabit = async (habitId: string) => {
     if (!supabase) return;
     setBusy(true); setDataMessage("");
@@ -192,7 +219,7 @@ function App() {
           <div className="section-row"><div><div className="kicker">BUILD YOUR ROUTINE</div><h2>Missões de hoje<span>.</span></h2></div><button className="btn-primary compact" onClick={() => setShowAdd(!showAdd)}><Plus size={16}/> NOVO HÁBITO</button></div>
           {showAdd && <form className="add-habit-form" onSubmit={addHabit}><input value={habitTitle} onChange={(e) => setHabitTitle(e.target.value)} placeholder="Ex.: Caminhar por 20 minutos" maxLength={100} required/><select value={habitCategory} onChange={(e) => setHabitCategory(e.target.value as Habit["category"])}><option value="appearance">Appearance</option><option value="body">Body</option><option value="mindset">Mindset</option></select><button className="btn-primary compact" disabled={busy}>SALVAR</button></form>}
           {dataMessage && <p className="inline-alert">{dataMessage}</p>}
-          {habits.length === 0 ? <div className="empty-state"><Sparkles size={26}/><h3>Seu espaço começa com uma escolha.</h3><p>Adicione seu primeiro hábito ou escolha uma sugestão abaixo.</p><div className="suggestions">{suggestions.map((s) => <button key={s.title} onClick={async () => { if (!supabase) return; setBusy(true); const { error } = await supabase.from("habits").insert({ user_id: user.id, title: s.title, category: s.category }); if (error) setDataMessage("Não foi possível adicionar a sugestão."); else await loadDashboard(); setBusy(false); }} disabled={busy}>+ {s.title}</button>)}</div></div> : <div className="habit-list">{habits.map((habit) => { const done = completedIds.has(habit.id); return <article className={done ? "habit-row is-done" : "habit-row"} key={habit.id}><button className="habit-check" onClick={() => !done && completeHabit(habit.id)} disabled={done || busy} aria-label={done ? "Concluído" : "Concluir hábito"}>{done ? <Check size={17}/> : null}</button><div className="habit-info"><strong>{habit.title}</strong><small>{categoryLabel[habit.category]}</small></div><span className="habit-xp">+{habit.category === "body" ? 30 : 20} XP</span>{done && <span className="done-label">CONCLUÍDO</span>}</article>; })}</div>}
+          {habits.length === 0 ? <div className="empty-state"><Sparkles size={26}/><h3>Seu espaço começa com uma escolha.</h3><p>Adicione seu primeiro hábito ou escolha uma sugestão abaixo.</p><div className="suggestions">{suggestions.map((s) => <button key={s.title} onClick={async () => { if (!supabase) return; setBusy(true); const { error } = await supabase.from("habits").insert({ user_id: user.id, title: s.title, category: s.category }); if (error) setDataMessage("Não foi possível adicionar a sugestão."); else await loadDashboard(); setBusy(false); }} disabled={busy}>+ {s.title}</button>)}</div></div> : <div className="habit-list">{habits.map((habit) => { const done = completedIds.has(habit.id); return <article className={done ? "habit-row is-done" : "habit-row"} key={habit.id}><button className="habit-check" onClick={() => !done && completeHabit(habit.id)} disabled={done || busy} aria-label={done ? "Concluído" : "Concluir hábito"}>{done ? <Check size={17}/> : null}</button>{editingHabitId === habit.id ? <form className="edit-habit-form" onSubmit={saveHabit}><input aria-label="Nome do hábito" value={editingHabitTitle} onChange={(e) => setEditingHabitTitle(e.target.value)} maxLength={100} autoFocus required/><button className="habit-action save" disabled={busy} aria-label="Salvar alteração"><CheckCheck size={15}/></button><button type="button" className="habit-action" onClick={() => setEditingHabitId(null)} aria-label="Cancelar edição"><X size={15}/></button></form> : <><div className="habit-info"><strong>{habit.title}</strong><small>{categoryLabel[habit.category]}</small></div><span className="habit-xp">+{habit.category === "body" ? 30 : 20} XP</span>{done && <span className="done-label">CONCLUÍDO</span>}<div className="habit-actions"><button className="habit-action" onClick={() => startEditingHabit(habit)} disabled={busy} aria-label="Editar hábito"><Pencil size={14}/></button><button className="habit-action delete" onClick={() => deleteHabit(habit.id)} disabled={busy} aria-label="Excluir hábito"><Trash2 size={14}/></button></div></>}</article>; })}</div>}
         </section>
         <section className="dashboard-note"><ShieldCheck size={18}/><p>Seu progresso é privado e protegido por políticas de segurança no banco de dados. O XP é calculado pelo servidor para evitar alterações indevidas.</p></section>
       </main>
