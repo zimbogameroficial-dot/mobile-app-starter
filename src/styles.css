@@ -36,3 +36,15 @@
 .week-day small{font:9px 'DM Mono',monospace;color:#839188;text-transform:uppercase}
 .activity-caption{margin:22px 0 0;color:#87958b;font-size:11px;line-height:1.7}
 @media(max-width:600px){.activity-panel{padding:22px 16px;margin:18px 0 40px}.activity-heading{align-items:flex-start}.activity-heading h2{font-size:21px}.streak-chip{padding:9px 10px;gap:6px}.streak-chip strong{font-size:19px}.streak-chip small{font-size:7px}.week-bars{gap:7px;height:130px}.week-bar-track{height:88px;width:26px}}
+
+
+/* Habit management controls */
+.habit-actions{display:flex;align-items:center;gap:6px;margin-left:8px}
+.habit-action{width:30px;height:30px;display:grid;place-items:center;background:#ffffff08;border:1px solid #ffffff20;color:#9eada2}
+.habit-action:hover{border-color:#20f59b;color:#20f59b}
+.habit-action.delete:hover{border-color:#d66c6c;color:#ff9292}
+.habit-action.save{color:#20f59b;border-color:#20f59b60}
+.edit-habit-form{display:flex;align-items:center;gap:7px;flex:1;min-width:0}
+.edit-habit-form input{flex:1;min-width:0;padding:9px 10px;background:#080f0a;border:1px solid #20f59b70;color:#f2f7f3;font:11px Manrope;outline:none}
+.edit-habit-form .habit-action{flex:none}
+@media(max-width:650px){.habit-actions{gap:4px;margin-left:2px}.habit-action{width:27px;height:27px}.habit-row{flex-wrap:wrap}.edit-habit-form{min-width:180px}}
