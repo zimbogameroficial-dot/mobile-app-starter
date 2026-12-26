@@ -61,3 +61,20 @@
 .settings-modal input:disabled{opacity:.65;cursor:not-allowed}
 .field-hint{font:9px Manrope;letter-spacing:0;color:#7f9085}
 @media(max-width:650px){.user-actions{gap:6px}.user-actions>span{max-width:115px;font-size:9px}.user-actions .icon-button{width:32px;height:32px}.settings-modal{padding:27px 20px}}
+
+
+/* Monthly progress history and activity calendar */
+.history-panel{margin:24px 0;padding:clamp(20px,3vw,30px);background:linear-gradient(145deg,#0b1710,#08100b);border:1px solid #ffffff13}
+.history-month{padding:8px 12px;border:1px solid #ffffff18;color:#b8c7bc;font-size:10px;text-transform:capitalize}
+.month-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}
+.month-stats article{display:flex;flex-direction:column;gap:7px;padding:16px;background:#ffffff05;border:1px solid #ffffff10}
+.month-stats strong{font:700 25px Manrope;color:#20f59b}
+.month-stats small{font-size:8px;letter-spacing:1px;color:#8c9c91}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.calendar-weekday{text-align:center;padding:8px 0;color:#829187;font-size:9px;letter-spacing:1px}
+.calendar-day{position:relative;min-height:52px;display:flex;align-items:center;justify-content:center;background:#ffffff05;border:1px solid #ffffff0b;color:#d5ded7;font-size:12px}
+.calendar-day.outside{opacity:.27}
+.calendar-day.has-activity{background:#20f59b12;border-color:#20f59b45;color:#20f59b}
+.calendar-day.is-today{outline:1px solid #20f59b;outline-offset:1px}
+.calendar-day i{position:absolute;right:5px;bottom:4px;font:8px Manrope;color:#a5b4aa}
+@media(max-width:650px){.history-panel{padding:17px 13px}.month-stats{gap:6px}.month-stats article{padding:11px 8px}.month-stats strong{font-size:21px}.month-stats small{font-size:7px;letter-spacing:.5px}.calendar-grid{gap:4px}.calendar-day{min-height:42px;font-size:11px}.calendar-day i{font-size:7px;right:3px;bottom:2px}}
