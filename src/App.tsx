@@ -1,8 +1,9 @@
-import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell,
-  Heart, LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap
+  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
@@ -27,7 +28,7 @@ const suggestions = [
   { title: "Ler por 10 minutos", category: "mindset" as const },
 ];
 const categoryLabel = { appearance: "APPEARANCE", body: "BODY", mindset: "MINDSET" };
-const today = () => new Date().toLocaleDateString("en-CA");
+const today = () => { const date = new Date(); const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10); };
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
