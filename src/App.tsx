@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell,
-  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck, Settings, UserRound
+  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck, Settings, UserRound, Award, Trophy, Gift
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
@@ -125,6 +125,21 @@ function App() {
     }
     return count;
   }, [activeDays]);
+  const weekCompletionCount = weeklyActivity.reduce((total, day) => total + day.count, 0);
+  const weeklyGoal = 12;
+  const weeklyGoalPercent = Math.min(100, Math.round((weekCompletionCount / weeklyGoal) * 100));
+  const totalCompletions = logs.length;
+  const achievements = [
+    { id: "first", title: "Primeiro passo", description: "Conclua sua primeira missão.", unlocked: totalCompletions >= 1, icon: Flag },
+    { id: "week", title: "Uma semana ativa", description: "Registre atividade em 7 dias diferentes.", unlocked: activeDays.size >= 7, icon: Award },
+    { id: "thirty", title: "30 missões", description: "Conclua 30 missões no total.", unlocked: totalCompletions >= 30, icon: Trophy },
+    { id: "xp", title: "Mil de experiência", description: "Alcance 1.000 XP acumulados.", unlocked: progress.xp >= 1000, icon: Zap },
+  ];
+  const rewards = [
+    { xp: 100, title: "Começo consistente", description: "Primeiro marco da sua jornada." },
+    { xp: 300, title: "Ritmo em construção", description: "Você está criando constância." },
+    { xp: 600, title: "Nova fase", description: "Mais um marco de evolução pessoal." },
+  ];
   const currentMonthKey = todayKey.slice(0, 7);
   const monthlyLogs = useMemo(() => logs.filter((log) => log.completed_on.startsWith(currentMonthKey)), [logs, currentMonthKey]);
   const monthlyActiveDays = useMemo(() => new Set(monthlyLogs.map((log) => log.completed_on)), [monthlyLogs]);
@@ -258,6 +273,21 @@ function App() {
           <div className="activity-heading"><div><div className="kicker">CONSISTENCY / LAST 7 DAYS</div><h2>Sua constância<span>.</span></h2></div><div className="streak-chip"><Zap size={17}/><strong>{streak}</strong><small> {streak === 1 ? "DIA" : "DIAS"} DE SEQUÊNCIA</small></div></div>
           <div className="week-bars">{weeklyActivity.map((day) => <div className="week-day" key={day.key}><div className="week-bar-track"><i style={{ height: Math.max(day.count ? 14 : 4, Math.min(100, day.count * 22)) + "%" }}/></div><strong>{day.count}</strong><small>{day.label}</small></div>)}</div>
           <p className="activity-caption">Cada missão concluída conta. Continue no seu ritmo — consistência vale mais que intensidade.</p>
+        </section>
+        <section className="goals-panel">
+          <div className="activity-heading"><div><div className="kicker">WEEKLY CHALLENGE / 007</div><h2>Meta da semana<span>.</span></h2></div><div className="goal-count">{weekCompletionCount}<small> / {weeklyGoal} MISSÕES</small></div></div>
+          <div className="goal-track"><i style={{ width: weeklyGoalPercent + "%" }}/></div>
+          <div className="goal-footer"><span>{weeklyGoalPercent}% concluído</span><span>{Math.max(0, weeklyGoal - weekCompletionCount)} para alcançar a meta</span></div>
+          <p className="activity-caption">Complete 12 missões ao longo dos últimos 7 dias. Cada hábito concluído aproxima você do objetivo.</p>
+        </section>
+        <section className="achievements-panel">
+          <div className="activity-heading"><div><div className="kicker">MILESTONES / 008</div><h2>Conquistas<span>.</span></h2></div><span className="achievement-total">{achievements.filter((item) => item.unlocked).length} / {achievements.length} DESBLOQUEADAS</span></div>
+          <div className="achievement-grid">{achievements.map((item) => <article className={item.unlocked ? "achievement-card unlocked" : "achievement-card"} key={item.id}><div className="achievement-icon"><item.icon size={20}/></div><div><strong>{item.title}</strong><p>{item.description}</p></div><span>{item.unlocked ? "CONQUISTADA" : "BLOQUEADA"}</span></article>)}</div>
+        </section>
+        <section className="rewards-panel">
+          <div className="activity-heading"><div><div className="kicker">XP MILESTONES / 009</div><h2>Marcos de recompensa<span>.</span></h2></div><Gift size={20}/></div>
+          <div className="reward-grid">{rewards.map((item) => <article className={progress.xp >= item.xp ? "reward-card earned" : "reward-card"} key={item.xp}><div><small>{item.xp} XP</small><strong>{item.title}</strong><p>{item.description}</p></div><span>{progress.xp >= item.xp ? "ALCANÇADO" : "EM PROGRESSO"}</span></article>)}</div>
+          <p className="activity-caption">Marcos simbólicos para celebrar seu progresso. Eles não representam benefícios pagos ou prêmios externos.</p>
         </section>
         <section className="history-panel">
           <div className="activity-heading"><div><div className="kicker">YOUR JOURNEY / THIS MONTH</div><h2>Seu histórico<span>.</span></h2></div><div className="history-month">{new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</div></div>
