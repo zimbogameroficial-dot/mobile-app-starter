@@ -82,7 +82,7 @@ function App() {
   const loadDashboard = useCallback(async () => {
     if (!supabase || !user) return;
     setDataMessage("");
-    const [habitResult, logResult, progressResult] = await Promise.all([
+    const [habitResult, logResult, progressResult, profileResult] = await Promise.all([
       supabase.from("habits").select("id,title,category,created_at").eq("user_id", user.id).eq("is_active", true).order("created_at", { ascending: true }),
       supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).gte("completed_on", daysAgo(29)),
       supabase.from("user_progress").select("xp,level").eq("user_id", user.id).maybeSingle(),
