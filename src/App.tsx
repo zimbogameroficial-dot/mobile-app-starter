@@ -125,6 +125,20 @@ function App() {
     }
     return count;
   }, [activeDays]);
+  const currentMonthKey = todayKey.slice(0, 7);
+  const monthlyLogs = useMemo(() => logs.filter((log) => log.completed_on.startsWith(currentMonthKey)), [logs, currentMonthKey]);
+  const monthlyActiveDays = useMemo(() => new Set(monthlyLogs.map((log) => log.completed_on)), [monthlyLogs]);
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const calendarStart = new Date(monthStart);
+  calendarStart.setDate(calendarStart.getDate() - ((calendarStart.getDay() + 6) % 7));
+  const calendarDays = Array.from({ length: 35 }, (_, index) => {
+    const date = new Date(calendarStart);
+    date.setDate(calendarStart.getDate() + index);
+    const key = localDateKey(date);
+    return { key, day: date.getDate(), inMonth: date.getMonth() === monthStart.getMonth(), count: logs.filter((log) => log.completed_on === key).length, isToday: key === todayKey };
+  });
+  const monthlyCompletionCount = monthlyLogs.length;
+  const monthlyConsistency = Math.round((monthlyActiveDays.size / Math.max(1, new Date().getDate())) * 100);
   const xpToNext = progress.xp % 300;
   const percent = Math.round((xpToNext / 300) * 100);
 
@@ -244,6 +258,19 @@ function App() {
           <div className="activity-heading"><div><div className="kicker">CONSISTENCY / LAST 7 DAYS</div><h2>Sua constância<span>.</span></h2></div><div className="streak-chip"><Zap size={17}/><strong>{streak}</strong><small> {streak === 1 ? "DIA" : "DIAS"} DE SEQUÊNCIA</small></div></div>
           <div className="week-bars">{weeklyActivity.map((day) => <div className="week-day" key={day.key}><div className="week-bar-track"><i style={{ height: Math.max(day.count ? 14 : 4, Math.min(100, day.count * 22)) + "%" }}/></div><strong>{day.count}</strong><small>{day.label}</small></div>)}</div>
           <p className="activity-caption">Cada missão concluída conta. Continue no seu ritmo — consistência vale mais que intensidade.</p>
+        </section>
+        <section className="history-panel">
+          <div className="activity-heading"><div><div className="kicker">YOUR JOURNEY / THIS MONTH</div><h2>Seu histórico<span>.</span></h2></div><div className="history-month">{new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</div></div>
+          <div className="month-stats">
+            <article><strong>{monthlyCompletionCount}</strong><small>MISSÕES CONCLUÍDAS</small></article>
+            <article><strong>{monthlyActiveDays.size}</strong><small>DIAS ATIVOS</small></article>
+            <article><strong>{monthlyConsistency}%</strong><small>CONSISTÊNCIA NO MÊS</small></article>
+          </div>
+          <div className="calendar-grid" aria-label="Calendário de atividades do mês">
+            {["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"].map((day) => <span className="calendar-weekday" key={day}>{day}</span>)}
+            {calendarDays.map((day) => <div key={day.key} className={["calendar-day", day.inMonth ? "" : "outside", day.count ? "has-activity" : "", day.isToday ? "is-today" : ""].filter(Boolean).join(" ")} title={day.count ? day.count + (day.count === 1 ? " missão concluída" : " missões concluídas") : "Sem atividade"}><span>{day.day}</span>{day.count > 0 && <i>{day.count}</i>}</div>)}
+          </div>
+          <p className="activity-caption">O calendário mostra os dias em que você registrou pelo menos uma missão. Seu histórico é atualizado conforme você conclui hábitos.</p>
         </section>
         <section className="habits-section">
           <div className="section-row"><div><div className="kicker">BUILD YOUR ROUTINE</div><h2>Missões de hoje<span>.</span></h2></div><button className="btn-primary compact" onClick={() => setShowAdd(!showAdd)}><Plus size={16}/> NOVO HÁBITO</button></div>
