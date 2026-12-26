@@ -1,24 +1,28 @@
-# Mobile App Starter
+# VEKI — Become Your Best Version
 
-Build me an iPhone and Android app for
+Plataforma mobile-first de evolução pessoal, autocuidado, fitness, hábitos e mentalidade.
 
-This project was built with [Lovable](https://lovable.dev).
+## Stack
+- React + TypeScript + Vite
+- Tailwind CSS
+- Supabase (autenticação e banco de dados, a configurar)
 
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ff066444-f57a-408c-8f0c-d2476821932b).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+## Desenvolvimento local
+```bash
+npm install
+cp .env.example .env.local
 npm run dev
 ```
+
+Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente local. Nunca publique chaves privadas ou service-role no frontend.
+
+## Scripts
+- `npm run dev` — desenvolvimento
+- `npm run typecheck` — verificação TypeScript
+- `npm run build` — build de produção
+
+## Estado do projeto
+Etapa inicial: identidade visual e landing page. Autenticação, persistência, checkout e assinaturas ainda serão implementados. A prévia do painel é demonstrativa e não representa dados reais nem pagamentos aprovados.
+
+## Segurança
+Ative RLS nas tabelas Supabase. Valide pagamentos exclusivamente no servidor por webhook autenticado. Não armazene dados de cartão.
