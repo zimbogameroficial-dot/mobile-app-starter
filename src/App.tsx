@@ -28,7 +28,18 @@ const suggestions = [
   { title: "Ler por 10 minutos", category: "mindset" as const },
 ];
 const categoryLabel = { appearance: "APPEARANCE", body: "BODY", mindset: "MINDSET" };
-const today = () => { const date = new Date(); const offset = date.getTimezoneOffset(); return new Date(date.getTime() - offset * 60_000).toISOString().slice(0, 10); };
+const localDateKey = (date: Date) => {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
+const today = () => localDateKey(new Date());
+const daysAgo = (days: number) => {
+  const date = new Date();
+  date.setDate(date.getDate() - days);
+  return localDateKey(date);
+};
 
 function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -67,7 +78,7 @@ function App() {
     setDataMessage("");
     const [habitResult, logResult, progressResult] = await Promise.all([
       supabase.from("habits").select("id,title,category,created_at").eq("user_id", user.id).eq("is_active", true).order("created_at", { ascending: true }),
-      supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).eq("completed_on", today()),
+      supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).gte("completed_on", daysAgo(29)),
       supabase.from("user_progress").select("xp,level").eq("user_id", user.id).maybeSingle(),
     ]);
     const error = habitResult.error || logResult.error || progressResult.error;
@@ -82,8 +93,30 @@ function App() {
 
   useEffect(() => { if (user) void loadDashboard(); }, [user, loadDashboard]);
 
-  const completedIds = useMemo(() => new Set(logs.map((log) => log.habit_id)), [logs]);
+  const todayKey = today();
+  const todaysLogs = useMemo(() => logs.filter((log) => log.completed_on === todayKey), [logs, todayKey]);
+  const completedIds = useMemo(() => new Set(todaysLogs.map((log) => log.habit_id)), [todaysLogs]);
   const completedCount = habits.filter((habit) => completedIds.has(habit.id)).length;
+  const weeklyActivity = useMemo(() => {
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const date = new Date();
+      date.setDate(date.getDate() - (6 - index));
+      const key = localDateKey(date);
+      return { key, label: date.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", ""), count: new Set(logs.filter((log) => log.completed_on === key).map((log) => log.habit_id)).size };
+    });
+    return days;
+  }, [logs]);
+  const activeDays = useMemo(() => new Set(logs.map((log) => log.completed_on)), [logs]);
+  const streak = useMemo(() => {
+    const cursor = new Date();
+    if (!activeDays.has(localDateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+    let count = 0;
+    while (activeDays.has(localDateKey(cursor)) && count < 30) {
+      count += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    }
+    return count;
+  }, [activeDays]);
   const xpToNext = progress.xp % 300;
   const percent = Math.round((xpToNext / 300) * 100);
 
@@ -150,6 +183,11 @@ function App() {
           <article className="stat-card"><span><Check size={16}/> TODAY</span><strong>{completedCount}/{habits.length}</strong><small>Hábitos concluídos hoje</small></article>
         </div>
         <section className="xp-panel"><div className="xp-heading"><div><small>PRÓXIMO NÍVEL</small><strong>{xpToNext} <span>/ 300 XP</span></strong></div><b>{percent}%</b></div><div className="xp-track"><i style={{ width: percent + "%" }}/></div></section>
+        <section className="activity-panel">
+          <div className="activity-heading"><div><div className="kicker">CONSISTENCY / LAST 7 DAYS</div><h2>Sua constância<span>.</span></h2></div><div className="streak-chip"><Zap size={17}/><strong>{streak}</strong><small> {streak === 1 ? "DIA" : "DIAS"} DE SEQUÊNCIA</small></div></div>
+          <div className="week-bars">{weeklyActivity.map((day) => <div className="week-day" key={day.key}><div className="week-bar-track"><i style={{ height: Math.max(day.count ? 14 : 4, Math.min(100, day.count * 22)) + "%" }}/></div><strong>{day.count}</strong><small>{day.label}</small></div>)}</div>
+          <p className="activity-caption">Cada missão concluída conta. Continue no seu ritmo — consistência vale mais que intensidade.</p>
+        </section>
         <section className="habits-section">
           <div className="section-row"><div><div className="kicker">BUILD YOUR ROUTINE</div><h2>Missões de hoje<span>.</span></h2></div><button className="btn-primary compact" onClick={() => setShowAdd(!showAdd)}><Plus size={16}/> NOVO HÁBITO</button></div>
           {showAdd && <form className="add-habit-form" onSubmit={addHabit}><input value={habitTitle} onChange={(e) => setHabitTitle(e.target.value)} placeholder="Ex.: Caminhar por 20 minutos" maxLength={100} required/><select value={habitCategory} onChange={(e) => setHabitCategory(e.target.value as Habit["category"])}><option value="appearance">Appearance</option><option value="body">Body</option><option value="mindset">Mindset</option></select><button className="btn-primary compact" disabled={busy}>SALVAR</button></form>}
