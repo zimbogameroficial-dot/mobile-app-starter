@@ -84,7 +84,7 @@ function App() {
     setDataMessage("");
     const [habitResult, logResult, progressResult, profileResult] = await Promise.all([
       supabase.from("habits").select("id,title,category,created_at").eq("user_id", user.id).eq("is_active", true).order("created_at", { ascending: true }),
-      supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).gte("completed_on", daysAgo(29)),
+      supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).gte("completed_on", daysAgo(89)),
       supabase.from("user_progress").select("xp,level").eq("user_id", user.id).maybeSingle(),
       supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
     ]);
@@ -131,7 +131,7 @@ function App() {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
   const calendarStart = new Date(monthStart);
   calendarStart.setDate(calendarStart.getDate() - ((calendarStart.getDay() + 6) % 7));
-  const calendarDays = Array.from({ length: 35 }, (_, index) => {
+  const calendarDays = Array.from({ length: 42 }, (_, index) => {
     const date = new Date(calendarStart);
     date.setDate(calendarStart.getDate() + index);
     const key = localDateKey(date);
