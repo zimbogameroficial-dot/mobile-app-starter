@@ -78,3 +78,29 @@
 .calendar-day.is-today{outline:1px solid #20f59b;outline-offset:1px}
 .calendar-day i{position:absolute;right:5px;bottom:4px;font:8px Manrope;color:#a5b4aa}
 @media(max-width:650px){.history-panel{padding:17px 13px}.month-stats{gap:6px}.month-stats article{padding:11px 8px}.month-stats strong{font-size:21px}.month-stats small{font-size:7px;letter-spacing:.5px}.calendar-grid{gap:4px}.calendar-day{min-height:42px;font-size:11px}.calendar-day i{font-size:7px;right:3px;bottom:2px}}
+
+
+/* Weekly goals, achievements and XP milestone cards */
+.goals-panel,.achievements-panel,.rewards-panel{margin:24px 0;padding:clamp(20px,3vw,30px);background:linear-gradient(145deg,#0b1710,#08100b);border:1px solid #ffffff13}
+.goal-count{font:700 22px Manrope;color:#20f59b}.goal-count small{font:9px Manrope;color:#8e9e93;letter-spacing:1px}
+.goal-track{height:10px;margin-top:23px;background:#ffffff12;overflow:hidden}
+.goal-track i{display:block;height:100%;background:linear-gradient(90deg,#0a9d63,#20f59b);transition:width .3s ease}
+.goal-footer{display:flex;justify-content:space-between;gap:12px;margin-top:10px;color:#aab8ae;font-size:10px}
+.achievement-total{color:#20f59b;font-size:9px;letter-spacing:1px}
+.achievement-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:22px}
+.achievement-card{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;position:relative;min-height:92px;padding:15px;background:#ffffff04;border:1px solid #ffffff12}
+.achievement-card.unlocked{background:#20f59b0b;border-color:#20f59b45}
+.achievement-icon{width:40px;height:40px;display:grid;place-items:center;background:#ffffff08;color:#77877c}
+.achievement-card.unlocked .achievement-icon{background:#20f59b15;color:#20f59b}
+.achievement-card strong,.reward-card strong{display:block;color:#e7eee9;font-size:12px}
+.achievement-card p,.reward-card p{margin:5px 0 0;color:#89988e;font-size:10px;line-height:1.5}
+.achievement-card>span{grid-column:2;color:#718177;font-size:8px;letter-spacing:1px}
+.achievement-card.unlocked>span{color:#20f59b}
+.rewards-panel>.activity-heading>svg{color:#20f59b}
+.reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.reward-card{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-height:140px;padding:16px;background:#ffffff04;border:1px solid #ffffff12}
+.reward-card.earned{border-color:#20f59b50;background:#20f59b0b}
+.reward-card small{display:block;margin-bottom:9px;color:#20f59b;font-size:9px;letter-spacing:1px}
+.reward-card>span{color:#718177;font-size:8px;letter-spacing:1px}
+.reward-card.earned>span{color:#20f59b}
+@media(max-width:650px){.goals-panel,.achievements-panel,.rewards-panel{padding:18px 14px}.achievement-grid{grid-template-columns:1fr;gap:8px}.achievement-card{min-height:80px}.reward-grid{grid-template-columns:1fr}.reward-card{min-height:unset;gap:12px}.goal-footer{font-size:9px}.achievement-total{font-size:7px}}
