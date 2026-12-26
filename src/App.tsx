@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell,
-  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck
+  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck, Settings, UserRound
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
@@ -62,6 +62,10 @@ function App() {
   const [dataMessage, setDataMessage] = useState("");
   const [faq, setFaq] = useState<number | null>(0);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [profileName, setProfileName] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [settingsMessage, setSettingsMessage] = useState("");
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
@@ -82,6 +86,7 @@ function App() {
       supabase.from("habits").select("id,title,category,created_at").eq("user_id", user.id).eq("is_active", true).order("created_at", { ascending: true }),
       supabase.from("habit_logs").select("habit_id,completed_on").eq("user_id", user.id).gte("completed_on", daysAgo(29)),
       supabase.from("user_progress").select("xp,level").eq("user_id", user.id).maybeSingle(),
+      supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
     ]);
     const error = habitResult.error || logResult.error || progressResult.error;
     if (error) {
@@ -91,6 +96,7 @@ function App() {
     setHabits((habitResult.data ?? []) as Habit[]);
     setLogs((logResult.data ?? []) as Log[]);
     if (progressResult.data) setProgress(progressResult.data as Progress);
+    if (profileResult.data?.display_name) setProfileName(profileResult.data.display_name);
   }, [user]);
 
   useEffect(() => { if (user) void loadDashboard(); }, [user, loadDashboard]);
@@ -190,6 +196,30 @@ function App() {
     setBusy(false);
   };
 
+  const saveProfileSettings = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!supabase || !user) return;
+    setBusy(true);
+    setSettingsMessage("");
+    try {
+      const cleanName = profileName.trim();
+      if (!cleanName) throw new Error("Informe seu nome para continuar.");
+      const { error: profileError } = await supabase.from("profiles").update({ display_name: cleanName, updated_at: new Date().toISOString() }).eq("id", user.id);
+      if (profileError) throw profileError;
+      const { error: metadataError } = await supabase.auth.updateUser({ data: { display_name: cleanName } });
+      if (metadataError) throw metadataError;
+      if (newPassword.trim()) {
+        if (newPassword.length < 8) throw new Error("A nova senha precisa ter pelo menos 8 caracteres.");
+        const { error: passwordError } = await supabase.auth.updateUser({ password: newPassword });
+        if (passwordError) throw passwordError;
+      }
+      setNewPassword("");
+      setSettingsMessage("Configurações atualizadas com sucesso.");
+    } catch (error) {
+      setSettingsMessage(error instanceof Error ? error.message : "Não foi possível salvar as configurações.");
+    } finally { setBusy(false); }
+  };
+
   const logout = async () => { if (supabase) await supabase.auth.signOut(); setHabits([]); setLogs([]); setProgress({ xp: 0, level: 1 }); };
   const openAuth = (mode: "signup" | "login" = "signup") => { setAuthMode(mode); setAuthMessage(""); setAuthOpen(true); };
   const scrollTo = (id: string) => { document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); setMenuOpen(false); };
@@ -200,10 +230,10 @@ function App() {
     <div className="app-shell">
       <header className="app-topbar wrap">
         <a className="logo" href="#painel"><span className="logo-v">V</span>VEKI<span className="green">.</span></a>
-        <div className="user-actions"><span>{user.user_metadata?.display_name || user.email}</span><button className="icon-button" onClick={logout} aria-label="Sair"><LogOut size={17}/></button></div>
+        <div className="user-actions"><span>{profileName || user.user_metadata?.display_name || user.email}</span><button className="icon-button" onClick={() => { setSettingsMessage(""); setSettingsOpen(true); }} aria-label="Configurações da conta"><Settings size={17}/></button><button className="icon-button" onClick={logout} aria-label="Sair"><LogOut size={17}/></button></div>
       </header>
       <main className="wrap dashboard-page" id="painel">
-        <div className="dashboard-welcome"><div><div className="kicker">YOUR PERSONAL SPACE / TODAY</div><h1>Olá{user.user_metadata?.display_name ? `, ${user.user_metadata.display_name}` : ""}.<br/><em>Vamos evoluir?</em></h1><p>Uma ação de cada vez. Seu progresso começa aqui.</p></div><div className="date-chip">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div></div>
+        <div className="dashboard-welcome"><div><div className="kicker">YOUR PERSONAL SPACE / TODAY</div><h1>Olá{profileName || user.user_metadata?.display_name ? `, ${profileName || user.user_metadata.display_name}` : ""}.<br/><em>Vamos evoluir?</em></h1><p>Uma ação de cada vez. Seu progresso começa aqui.</p></div><div className="date-chip">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" })}</div></div>
         <div className="stats-grid">
           <article className="stat-card"><span><Zap size={16}/> TOTAL XP</span><strong>{progress.xp}</strong><small>Experiência acumulada</small></article>
           <article className="stat-card"><span><Target size={16}/> LEVEL</span><strong>{String(progress.level).padStart(2, "0")}</strong><small>Sua jornada em evolução</small></article>
@@ -222,6 +252,7 @@ function App() {
           {habits.length === 0 ? <div className="empty-state"><Sparkles size={26}/><h3>Seu espaço começa com uma escolha.</h3><p>Adicione seu primeiro hábito ou escolha uma sugestão abaixo.</p><div className="suggestions">{suggestions.map((s) => <button key={s.title} onClick={async () => { if (!supabase) return; setBusy(true); const { error } = await supabase.from("habits").insert({ user_id: user.id, title: s.title, category: s.category }); if (error) setDataMessage("Não foi possível adicionar a sugestão."); else await loadDashboard(); setBusy(false); }} disabled={busy}>+ {s.title}</button>)}</div></div> : <div className="habit-list">{habits.map((habit) => { const done = completedIds.has(habit.id); return <article className={done ? "habit-row is-done" : "habit-row"} key={habit.id}><button className="habit-check" onClick={() => !done && completeHabit(habit.id)} disabled={done || busy} aria-label={done ? "Concluído" : "Concluir hábito"}>{done ? <Check size={17}/> : null}</button>{editingHabitId === habit.id ? <form className="edit-habit-form" onSubmit={saveHabit}><input aria-label="Nome do hábito" value={editingHabitTitle} onChange={(e) => setEditingHabitTitle(e.target.value)} maxLength={100} autoFocus required/><button className="habit-action save" disabled={busy} aria-label="Salvar alteração"><CheckCheck size={15}/></button><button type="button" className="habit-action" onClick={() => setEditingHabitId(null)} aria-label="Cancelar edição"><X size={15}/></button></form> : <><div className="habit-info"><strong>{habit.title}</strong><small>{categoryLabel[habit.category]}</small></div><span className="habit-xp">+{habit.category === "body" ? 30 : 20} XP</span>{done && <span className="done-label">CONCLUÍDO</span>}<div className="habit-actions"><button className="habit-action" onClick={() => startEditingHabit(habit)} disabled={busy} aria-label="Editar hábito"><Pencil size={14}/></button><button className="habit-action delete" onClick={() => deleteHabit(habit.id)} disabled={busy} aria-label="Excluir hábito"><Trash2 size={14}/></button></div></>}</article>; })}</div>}
         </section>
         <section className="dashboard-note"><ShieldCheck size={18}/><p>Seu progresso é privado e protegido por políticas de segurança no banco de dados. O XP é calculado pelo servidor para evitar alterações indevidas.</p></section>
+        {settingsOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setSettingsOpen(false); }}><section className="auth-modal settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><button className="modal-close" onClick={() => setSettingsOpen(false)} aria-label="Fechar"><X/></button><div className="kicker">YOUR ACCOUNT / SETTINGS</div><div className="profile-mark"><UserRound size={22}/></div><h2 id="settings-title">Sua conta.</h2><p>Atualize suas informações e mantenha sua jornada protegida.</p><form onSubmit={saveProfileSettings}><label>Nome de exibição<input value={profileName} onChange={(e) => setProfileName(e.target.value)} maxLength={60} placeholder="Seu nome" required/></label><label>E-mail da conta<input type="email" value={user.email || ""} readOnly disabled/></label><label>Nova senha <span className="field-hint">Deixe em branco para manter a senha atual.</span><input type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} minLength={8} placeholder="Pelo menos 8 caracteres"/></label>{settingsMessage && <p className="auth-message">{settingsMessage}</p>}<button className="btn-primary auth-submit" disabled={busy}>{busy ? "SALVANDO..." : "SALVAR CONFIGURAÇÕES"} <CheckCheck size={16}/></button></form><small className="auth-privacy"><ShieldCheck size={13}/> O e-mail é exibido para conferência e não é alterado aqui.</small></section></div>}
       </main>
     </div>
   );
