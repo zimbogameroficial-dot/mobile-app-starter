@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import {
   ArrowRight, ArrowUpRight, Activity, Brain, Check, ChevronDown, Dumbbell,
-  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck, Settings, UserRound, Award, Trophy, Gift
+  LogOut, Menu, Plus, ShieldCheck, Sparkles, Target, X, Zap, Pencil, Trash2, CheckCheck, Settings, UserRound, Award, Trophy, Gift, Flag
 } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
