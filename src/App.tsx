@@ -50,6 +50,7 @@ function App() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [authMessage, setAuthMessage] = useState("");
+  const [canResendConfirmation, setCanResendConfirmation] = useState(false);
   const [busy, setBusy] = useState(false);
   const [habits, setHabits] = useState<Habit[]>([]);
   const [logs, setLogs] = useState<Log[]>([]);
@@ -160,22 +161,45 @@ function App() {
   const handleAuth = async (event: FormEvent) => {
     event.preventDefault();
     if (!supabase) return;
-    setBusy(true); setAuthMessage("");
+    setBusy(true); setAuthMessage(""); setCanResendConfirmation(false);
     try {
       if (authMode === "signup") {
         const { data, error } = await supabase.auth.signUp({
-          email, password, options: { data: { display_name: displayName.trim() } }
+          email: email.trim(),
+          password,
+          options: {
+            data: { display_name: displayName.trim() },
+            emailRedirectTo: window.location.origin,
+          },
         });
         if (error) throw error;
-        if (!data.session) setAuthMessage("Conta criada! Confira seu e-mail para confirmar o cadastro e depois entre no VEKI.");
-        else { setAuthOpen(false); setAuthMessage(""); }
+        if (!data.session) {
+          setCanResendConfirmation(true);
+          setAuthMessage("Cadastro iniciado. Enviamos um link de confirmação para seu e-mail. Confira também Spam e Promoções.");
+        } else { setAuthOpen(false); setAuthMessage(""); }
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (error) throw error;
         setAuthOpen(false);
       }
     } catch (error) {
       setAuthMessage(error instanceof Error ? error.message : "Não foi possível concluir. Tente novamente.");
+    } finally { setBusy(false); }
+  };
+
+  const resendConfirmationEmail = async () => {
+    if (!supabase || !email.trim()) return;
+    setBusy(true); setAuthMessage("");
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: email.trim(),
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setAuthMessage("Solicitação de reenvio concluída. Confira sua caixa de entrada, Spam e Promoções.");
+    } catch (error) {
+      setAuthMessage(error instanceof Error ? error.message : "Não foi possível reenviar. Aguarde um pouco e tente novamente.");
     } finally { setBusy(false); }
   };
 
@@ -332,7 +356,7 @@ function App() {
         <section className="closing wrap" id="comecar"><div className="kicker">THIS IS YOUR MOMENT <span>/ 006</span></div><h2>YOUR NEXT ERA<br/><em>IS WAITING.</em></h2><p>Não espere o momento perfeito. Comece com o que você tem, hoje.</p><button className="btn-primary" onClick={() => openAuth("signup")}>CRIAR CONTA GRÁTIS <ArrowUpRight size={16}/></button><small>Comece sua jornada. Seus dados ficam associados à sua conta.</small></section>
       </main>
       <footer className="footer wrap"><div className="footer-top"><a className="logo" href="#inicio"><span className="logo-v">V</span>VEKI<span className="green">.</span></a><span>BECOME YOUR BEST VERSION.</span><a href="mailto:contato@veki.app">CONTATO ↗</a></div><div className="footer-bottom"><span>© {new Date().getFullYear()} VEKI. ALL RIGHTS RESERVED.</span><span>MADE FOR YOUR NEXT ERA <b>✳</b></span></div></footer>
-      {authOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthOpen(false); }}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={() => setAuthOpen(false)} aria-label="Fechar"><X/></button><div className="kicker">YOUR NEXT ERA STARTS HERE</div><h2 id="auth-title">{authMode === "signup" ? "Crie sua conta." : "Que bom ter você de volta."}</h2><p>{authMode === "signup" ? "Comece sua evolução gratuitamente." : "Entre para continuar sua jornada."}</p>{!isSupabaseConfigured && <p className="inline-alert">Conexão com o Supabase ainda não configurada.</p>}<form onSubmit={handleAuth}>{authMode === "signup" && <label>Seu nome<input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Como podemos chamar você?" maxLength={60} required/></label>}<label>E-mail<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" required/></label><label>Senha<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} required/></label>{authMessage && <p className="auth-message">{authMessage}</p>}<button className="btn-primary auth-submit" disabled={busy || !isSupabaseConfigured}>{busy ? "AGUARDE..." : authMode === "signup" ? "CRIAR CONTA GRÁTIS" : "ENTRAR"} <ArrowUpRight size={16}/></button></form><button className="auth-switch" onClick={() => { setAuthMode(authMode === "signup" ? "login" : "signup"); setAuthMessage(""); }}>{authMode === "signup" ? "Já tem uma conta? Entrar" : "Ainda não tem conta? Criar conta"}</button><small className="auth-privacy"><ShieldCheck size={13}/> Seus dados são protegidos por regras de acesso individuais.</small></section></div>}
+      {authOpen && <div className="modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setAuthOpen(false); }}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="modal-close" onClick={() => setAuthOpen(false)} aria-label="Fechar"><X/></button><div className="kicker">YOUR NEXT ERA STARTS HERE</div><h2 id="auth-title">{authMode === "signup" ? "Crie sua conta." : "Que bom ter você de volta."}</h2><p>{authMode === "signup" ? "Comece sua evolução gratuitamente." : "Entre para continuar sua jornada."}</p>{!isSupabaseConfigured && <p className="inline-alert">Conexão com o Supabase ainda não configurada.</p>}<form onSubmit={handleAuth}>{authMode === "signup" && <label>Seu nome<input value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="Como podemos chamar você?" maxLength={60} required/></label>}<label>E-mail<input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@email.com" required/></label><label>Senha<input type="password" autoComplete={authMode === "signup" ? "new-password" : "current-password"} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" minLength={6} required/></label>{authMessage && <p className="auth-message" role="status">{authMessage}</p>}{canResendConfirmation && authMode === "signup" && <button type="button" className="auth-switch" onClick={resendConfirmationEmail} disabled={busy}>{busy ? "REENVIANDO..." : "Não recebeu? Reenviar e-mail de confirmação"}</button>}<button className="btn-primary auth-submit" disabled={busy || !isSupabaseConfigured}>{busy ? "AGUARDE..." : authMode === "signup" ? "CRIAR CONTA GRÁTIS" : "ENTRAR"} <ArrowUpRight size={16}/></button></form><button className="auth-switch" onClick={() => { setAuthMode(authMode === "signup" ? "login" : "signup"); setAuthMessage(""); setCanResendConfirmation(false); }}>{authMode === "signup" ? "Já tem uma conta? Entrar" : "Ainda não tem conta? Criar conta"}</button><small className="auth-privacy"><ShieldCheck size={13}/> Seus dados são protegidos por regras de acesso individuais.</small></section></div>}
     </div>
   );
 }
